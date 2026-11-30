@@ -3,7 +3,7 @@ import type {
   ChatCompletionMessageParam,
   ChatCompletionTool,
 } from "openai/resources/chat/completions";
-import { config, estimateCost } from "../config";
+import { config, estimateCost, isReasoningModel } from "../config";
 import type { ChaosFlag } from "../types";
 import type { Tracer } from "./trace";
 
@@ -157,6 +157,7 @@ async function attemptStream(
         tools: opts.tools,
         stream: true,
         stream_options: { include_usage: true },
+        ...(isReasoningModel(model) ? { reasoning_effort: config.reasoningEffort } : {}),
         ...(opts.jsonMode ? { response_format: { type: "json_object" as const } } : {}),
       },
       { signal: ctrl.signal },

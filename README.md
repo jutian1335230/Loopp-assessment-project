@@ -15,7 +15,7 @@ cp .env.example .env.local      # optional — works with zero config
 npm run dev                     # http://localhost:3000
 ```
 
-With **no env vars** the app still runs end-to-end: a deterministic rule-based agent plus local hashed embeddings and an in-memory vector index. Add `OPENAI_API_KEY` for the LLM agent and `text-embedding-3-small`; add `QDRANT_URL` for a real vector DB:
+With **no env vars** the app still runs end-to-end: a deterministic rule-based agent plus local hashed embeddings and an in-memory vector index. Add `OPENAI_API_KEY` for the LLM agent (default model `gpt-6-luna`, `reasoning_effort: none` so tool calling works on Chat Completions) and `text-embedding-3-small`; add `QDRANT_URL` for a real vector DB:
 
 ```bash
 docker compose up -d qdrant     # QDRANT_URL=http://localhost:6333

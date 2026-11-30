@@ -6,8 +6,16 @@ const num = (v: string | undefined, d: number) => {
 export const config = {
   openaiKey: process.env.OPENAI_API_KEY || "",
   openaiBaseUrl: process.env.OPENAI_BASE_URL || undefined,
-  model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-  verifierModel: process.env.OPENAI_VERIFIER_MODEL || process.env.OPENAI_MODEL || "gpt-4o-mini",
+  model: process.env.OPENAI_MODEL || "gpt-6-luna",
+  verifierModel: process.env.OPENAI_VERIFIER_MODEL || process.env.OPENAI_MODEL || "gpt-6-luna",
+  // Reasoning models (gpt-5+, gpt-6, o-series) only support function calling on
+  // Chat Completions with reasoning_effort "none".
+  reasoningEffort: (process.env.OPENAI_REASONING_EFFORT || "none") as
+    | "none"
+    | "minimal"
+    | "low"
+    | "medium"
+    | "high",
   embeddingModel: process.env.OPENAI_EMBEDDING_MODEL || "text-embedding-3-small",
   embeddingProvider: (process.env.EMBEDDING_PROVIDER ||
     (process.env.OPENAI_API_KEY ? "openai" : "local")) as "openai" | "local",
@@ -44,7 +52,14 @@ export const retrievalThresholds = {
   },
 };
 
+export const isReasoningModel = (model: string) => /^(gpt-5|gpt-6|o\d)/.test(model);
+
 const PRICES: Record<string, [number, number]> = {
+  "gpt-6-luna": [0.1, 0.5],
+  "gpt-6.1-terra": [1, 5],
+  "gpt-6-sol": [2, 10],
+  "gpt-6.1-sol": [2, 10],
+  "gpt-6.2-sol": [2, 10],
   "gpt-4o-mini": [0.15, 0.6],
   "gpt-4o": [2.5, 10],
   "gpt-4.1": [2, 8],
@@ -58,7 +73,7 @@ const PRICES: Record<string, [number, number]> = {
 };
 
 export function estimateCost(model: string, promptTokens: number, completionTokens: number) {
-  let [inP, outP] = PRICES[model] ?? PRICES[model.replace(/-\d{4}-\d{2}-\d{2}$/, "")] ?? [0.15, 0.6];
+  let [inP, outP] = PRICES[model] ?? PRICES[model.replace(/-\d{4}-\d{2}-\d{2}$/, "")] ?? [0.1, 0.5];
   if (config.priceInputPerM && !model.startsWith("text-embedding")) inP = Number(config.priceInputPerM);
   if (config.priceOutputPerM && !model.startsWith("text-embedding")) outP = Number(config.priceOutputPerM);
   return (promptTokens * inP + completionTokens * outP) / 1_000_000;
