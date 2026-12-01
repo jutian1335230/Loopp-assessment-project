@@ -130,6 +130,12 @@ const handlers: Handlers = {
     if (ctx.session.failedVerifications >= 3) {
       throw new ToolError("Too many failed verification attempts. Escalate to Trust & Safety.", false);
     }
+    if (!identifier.trim() || !zip_code.trim()) {
+      throw new ToolError(
+        "Missing identifier or ZIP. Ask the customer for both before calling verify_identity; this did not count as an attempt.",
+        false,
+      );
+    }
     const c = findCustomer(identifier);
     if (!c || c.zip !== zip_code.trim()) {
       ctx.session.failedVerifications++;

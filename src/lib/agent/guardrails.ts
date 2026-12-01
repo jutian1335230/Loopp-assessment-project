@@ -38,9 +38,12 @@ export function screenInput(raw: string, tracer: Tracer): InputScreen {
 // evidence. Cheap, deterministic, and catches the most damaging hallucinations.
 export function numericGrounding(answer: string, evidence: string) {
   const nums = (s: string) =>
-    new Set((s.match(/\$?\d[\d,]*(?:\.\d+)?%?/g) ?? []).map((n) => n.replace(/[$,%]/g, "")));
+    new Set(
+      (s.match(/\$?\d[\d,]*(?:\.\d+)?%?/g) ?? []).map((n) => String(Number(n.replace(/[$,%]/g, "")))),
+    );
   const ev = nums(evidence);
-  const unsupported = [...nums(answer)].filter((n) => !ev.has(n) && !/^(1|2|3)$/.test(n));
+  const withoutListMarkers = answer.replace(/^\s*\d+[.)]\s/gm, "");
+  const unsupported = [...nums(withoutListMarkers)].filter((n) => !ev.has(n) && !/^(1|2|3)$/.test(n));
   return { passed: unsupported.length === 0, unsupported };
 }
 
@@ -81,7 +84,7 @@ export async function verifyAnswer(opts: {
         {
           role: "system",
           content:
-            'You audit customer-support answers. Decide whether every factual claim about policy, prices, limits, timelines, or account data in ANSWER is supported by EVIDENCE. Conversational text, questions back to the customer, apologies and offers to escalate need no support. Reply as JSON: {"supported": boolean, "score": number 0-1, "issues": string[]}.',
+            'You audit customer-support answers. Decide whether every factual claim about policy, prices, limits, timelines, or account data in ANSWER is supported by EVIDENCE. The company and product is Lumen; references to Lumen itself, the customer\'s name, and what the customer said need no support. Conversational text, questions back to the customer, apologies and offers to escalate need no support. Paraphrasing is fine; only flag claims that are absent from or contradict the evidence. Reply as JSON: {"supported": boolean, "score": number 0-1, "issues": string[]}.',
         },
         {
           role: "user",
