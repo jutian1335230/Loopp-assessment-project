@@ -2,7 +2,7 @@
 
 A full-stack support agent for **Lumen**, a fictional project-management SaaS with Free / Pro / Enterprise tiers. It handles real-time **streaming chat** and **live voice** in one shared session, grounds every policy answer in a **vector-searched knowledge base**, and runs an **autonomous tool loop** (verify identity → subscription → contract → tier docs → action) with live progress, guardrails, graceful degradation and a built-in **observability drawer**.
 
-- **Live demo:** _add your deployed URL here_
+- **Live demo:** https://loopp-assessment-project.vercel.app
 - **Loom walkthrough:** _add link here_
 
 ---
